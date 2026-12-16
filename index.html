@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drift Watch: data drift and data quality monitor</title>
+<meta name="description" content="Check a new batch of tabular data against a reference before it reaches your model: PSI, KS test, missing values, ranges and new categories.">
+<style>
+:root{--ink:#1d2430;--muted:#5b6574;--line:#e3e6eb;--bg:#f7f8fa;--blue:#2f6fde;--red:#b42318;--green:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header .wrap{padding-top:26px;padding-bottom:22px}
+h1{margin:0;font-size:30px;letter-spacing:-.01em}
+.lead{margin:6px 0 0;color:var(--muted);font-size:17px;max-width:760px}
+.links{margin-top:12px;font-size:14px}.links a{color:var(--blue);text-decoration:none;margin-right:16px}
+section{margin:26px 0}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:#b8c0cc}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.desc{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:130px}
+.card span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card b{font-size:22px}.card.ok b{color:var(--green)}.card.alert b{color:var(--red)}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid #eef0f3;text-align:left;vertical-align:top}
+th{background:#f1f3f6;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#47505e}
+tr:last-child td{border-bottom:0}
+tr.bad td:first-child{box-shadow:inset 4px 0 0 #d92d20}tr.good td:first-child{box-shadow:inset 4px 0 0 #32a46b}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;margin:0 4px 4px 0;background:#fde8e7;color:#9a1c13;white-space:nowrap}
+.badge.okb{background:#e3f4ea;color:#1f6b44}
+.planted{font-size:11px;color:#7a4b00;background:#fff4d6;border-radius:4px;padding:0 5px;margin-left:6px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:12px}
+.legend{font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.upload{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}
+.upload label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.upload input[type=file]{width:100%;font-size:13px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer}
+button:disabled{background:#9fb6e6;cursor:default}
+#ownmsg{font-size:14px;margin:10px 0 0;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+footer{border-top:1px solid var(--line);background:#fff;margin-top:36px}
+footer .wrap{padding:18px 20px;font-size:13px;color:var(--muted)}
+footer a{color:var(--blue)}
+@media (max-width:760px){
+ h1{font-size:25px}.lead{font-size:15px}
+ .upload{grid-template-columns:1fr}
+ .grid2{grid-template-columns:1fr}
+ .evidence-col svg{display:none}
+ th.chart,td.chart{display:none}
+ .card{min-width:0;flex:1 1 40%}
+ table.rep thead{display:none}
+ table.rep,table.rep tbody,table.rep tr,table.rep td{display:block;width:100%}
+ table.rep tr{border-bottom:1px solid #eef0f3;padding:6px 0}
+ table.rep td{border:0;padding:4px 14px}
+ table.rep td:first-child{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+ table.rep td:first-child .muted{display:inline}
+ tr.bad td:first-child,tr.good td:first-child{box-shadow:none}
+ table.rep tr.bad{box-shadow:inset 4px 0 0 #d92d20}table.rep tr.good{box-shadow:inset 4px 0 0 #32a46b}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>Drift Watch</h1>
+ <p class="lead">Checks a new batch of tabular data against a reference before it reaches your model: distribution drift (PSI and KS test), missing values, out-of-range values and new categories.</p>
+ <div class="links"><a href="https://github.com/Hardbadidx/drift-watch">GitHub repository</a><a href="#accuracy">How accurate is it?</a><a href="#own">Check your own CSV files</a></div>
+</div></header>
+
+<main class="wrap">
+<section>
+ <h2>Try a sample batch</h2>
+ <p class="hint">Each sample is 2,000 synthetic checkout sessions checked against a 10,000-row reference. Results were computed by the Python package with the frozen thresholds.</p>
+ <div class="chips" id="chips"></div>
+ <div class="desc" id="desc"></div>
+ <div id="report"></div>
+</section>
+
+<section id="own">
+ <h2>Check your own CSV files</h2>
+ <p class="hint">Runs entirely in your browser; nothing is uploaded. Column types and valid ranges are learned from the reference file. Try it with <a href="data/reference.csv" download>reference.csv</a> and a sample such as <a href="data/samples/out_of_range_age.csv" download>out_of_range_age.csv</a>.</p>
+ <div class="upload">
+  <div><label for="reffile">Reference CSV (normal data)</label><input type="file" id="reffile" accept=".csv,text/csv"></div>
+  <div><label for="batfile">New batch CSV</label><input type="file" id="batfile" accept=".csv,text/csv"></div>
+  <div><button id="run" disabled>Check batch</button></div>
+ </div>
+ <p id="ownmsg"></p>
+ <div id="ownreport"></div>
+</section>
+
+<section id="accuracy">
+ <h2>How accurate is it?</h2>
+ <p class="hint">Thresholds were chosen on 200 dev batches, then frozen. The 160 held-out batches (new population, 500-row batches, six new kinds of problem) were written afterwards and run once. A drifted batch counts as detected only if the planted column raised an alert.</p>
+ <div class="grid2">
+  <div><h3 style="margin:0 0 8px;font-size:16px">Dev (200 batches)</h3><div class="kpi" id="kdev"></div><div class="tablewrap"><table id="tdev"></table></div></div>
+  <div><h3 style="margin:0 0 8px;font-size:16px">Held-out, first run (160 batches)</h3><div class="kpi" id="khold"></div><div class="tablewrap"><table id="thold"></table></div></div>
+ </div>
+ <p class="hint" style="margin-top:12px">Known misses: very small shifts (0.15 standard deviations, 0 of 10) and a broken relationship between two columns (0 of 10), which no single-column test can see. One false alarm: a 500-row clean batch where the channel mix moved just past the threshold.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Built by Kshitij Gund with Claude as a coding partner &middot; <a href="https://github.com/Hardbadidx/drift-watch">Source and tests on GitHub</a> &middot; MIT licence &middot; Synthetic data only.</div></footer>
+
+<script src="docs/driftwatch.js"></script>
+<script src="docs/site_data.js"></script>
+<script>
+(function(){
+var REASON={drift:"Distribution changed",missing:"More missing values",range:"Values out of range",new_category:"New category values",column_missing:"Column missing"};
+var KIND={mean_shift:"Mean shift",scale_change:"Spread change",category_mix:"Category mix",missing_spike:"Missing spike",out_of_range:"Out of range",new_category:"New category",unit_change:"Unit change (x100)",sentinel_missing:"Placeholder for missing",case_change:"Letter case change",gradual_shift:"Tiny shift (0.15 sd)",two_columns:"Two columns at once",correlation_break:"Broken correlation"};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pct(x){return (100*x).toFixed(1)+"%";}
+function bars(r,c){var k=r.length,w=170,h=42;if(!k)return"";var top=Math.max.apply(null,r.concat(c,[1e-9])),slot=w/k,bw=Math.max(1.5,slot/2-1),s='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="reference vs batch">';
+ for(var i=0;i<k;i++){var x=i*slot,hr=r[i]/top*(h-2),hc=c[i]/top*(h-2);s+='<rect x="'+x.toFixed(1)+'" y="'+(h-hr).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hr.toFixed(1)+'" fill="#b8c0cc"/><rect x="'+(x+bw+1).toFixed(1)+'" y="'+(h-hc).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hc.toFixed(1)+'" fill="#2f6fde"/>';}
+ return s+"</svg>";}
+function render(res,el,planted){
+ var cols=res.stats.columns,names=Object.keys(cols),nA=Object.keys(res.alerts).length,rows="";
+ names.forEach(function(n){var s=cols[n],rs=res.alerts[n]||[],b=rs.map(function(r){return'<span class="badge">'+REASON[r]+"</span>";}).join("")||'<span class="badge okb">OK</span>';
+  var tag=planted===n?'<span class="planted">planted</span>':"";
+  if(s.column_missing){rows+='<tr class="bad"><td><b>'+esc(n)+"</b>"+tag+'</td><td>'+b+'</td><td>Column not found</td><td class="chart"></td></tr>';return;}
+  var ev=["PSI <span class=num>"+s.psi.toFixed(3)+"</span>"];
+  if(s.type==="numeric"){ev.push("KS p <span class=num>"+(s.ks_p<1e-4?"&lt;0.0001":s.ks_p.toFixed(4))+"</span>");ev.push("mean <span class=num>"+s.ref_mean.toFixed(2)+" &rarr; "+s.mean.toFixed(2)+"</span>");ev.push("out of range <span class=num>"+pct(s.invalid_share)+"</span>");}
+  else{ev.push("new values <span class=num>"+pct(s.new_share)+"</span>"+(s.new_values.length?" ("+esc(s.new_values.join(", "))+")":""));}
+  ev.push("missing <span class=num>"+pct(s.ref_missing_rate)+" &rarr; "+pct(s.missing_rate)+"</span>");
+  rows+='<tr class="'+(rs.length?"bad":"good")+'"><td><b>'+esc(n)+"</b>"+tag+'<div class="muted">'+s.type+"</div></td><td>"+b+"</td><td>"+ev.join("<br>")+'</td><td class="chart">'+bars(s.ref_shares,s.cur_shares)+"</td></tr>";});
+ var st=res.status==="ALERT"?"alert":"ok";
+ el.innerHTML='<div class="cards"><div class="card '+st+'"><span>Status</span><b>'+res.status+'</b></div><div class="card"><span>Columns with alerts</span><b>'+nA+" / "+names.length+'</b></div><div class="card"><span>Rows</span><b>'+res.stats.n_rows.toLocaleString("en")+'</b></div></div>'+
+ '<div class="tablewrap"><table class="rep"><thead><tr><th>Column</th><th>Verdict</th><th>Evidence</th><th class="chart">Reference vs batch</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="legend">Bars: share of rows per bin or category. <i style="background:#b8c0cc"></i>reference <i style="background:#2f6fde"></i>this batch</p>';}
+var D=window.SITE_DATA,chips=document.getElementById("chips");
+function show(i){var e=D.examples[i];[].forEach.call(chips.children,function(c,j){c.className="chip"+(i===j?" on":"");});
+ document.getElementById("desc").innerHTML="<b>"+esc(e.title)+".</b> "+esc(e.desc);render(e.result,document.getElementById("report"),e.planted);}
+D.examples.forEach(function(e,i){var b=document.createElement("button");b.className="chip";b.textContent=e.title;b.onclick=function(){show(i);};chips.appendChild(b);});
+show(1);
+function table(id,kid,s){
+ document.getElementById(kid).innerHTML='<div class="card"><span>Detected</span><b>'+pct(s.detection_rate)+'</b><div class="muted">'+s.detected+" of "+s.n_drifted+" drifted</div></div>"+'<div class="card"><span>False alarms</span><b>'+pct(s.false_alarm_rate)+'</b><div class="muted">'+s.false_alarms+" of "+s.n_clean+" clean</div></div>";
+ var h="<thead><tr><th>Planted problem</th><th>Detected</th></tr></thead><tbody>";
+ Object.keys(KIND).filter(function(k){return s.by_kind[k];}).forEach(function(k){var v=s.by_kind[k];h+="<tr><td>"+(KIND[k]||k)+'</td><td class="num">'+v.detected+" / "+v.total+"</td></tr>";});
+ document.getElementById(id).innerHTML=h+"</tbody>";}
+table("tdev","kdev",D.dev);table("thold","khold",D.holdout);
+var rf=document.getElementById("reffile"),bf=document.getElementById("batfile"),btn=document.getElementById("run"),msg=document.getElementById("ownmsg");
+function ready(){btn.disabled=!(rf.files.length&&bf.files.length);}
+rf.onchange=ready;bf.onchange=ready;
+function readText(f){return new Promise(function(ok,bad){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=bad;r.readAsText(f);});}
+btn.onclick=function(){msg.textContent="Checking...";Promise.all([readText(rf.files[0]),readText(bf.files[0])]).then(function(t){
+ var res=DriftWatch.monitor(DriftWatch.fitReference(DriftWatch.parseCSV(t[0])),DriftWatch.parseCSV(t[1]));
+ msg.textContent=res.stats.extra_columns.length?"Columns only in the batch (not checked): "+res.stats.extra_columns.join(", "):"";
+ render(res,document.getElementById("ownreport"),null);}).catch(function(e){msg.textContent="Could not read the files: "+e;});};
+})();
+</script>
+</body>
+</html>
