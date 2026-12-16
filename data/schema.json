@@ -1,0 +1,39 @@
+{
+ "age": {
+  "type": "numeric",
+  "min": 18,
+  "max": 100
+ },
+ "income": {
+  "type": "numeric",
+  "min": 0
+ },
+ "credit_score": {
+  "type": "numeric",
+  "min": 300,
+  "max": 850
+ },
+ "txn_amount": {
+  "type": "numeric",
+  "min": 0
+ },
+ "session_minutes": {
+  "type": "numeric",
+  "min": 0,
+  "max": 1440
+ },
+ "items_in_cart": {
+  "type": "numeric",
+  "min": 0,
+  "max": 200
+ },
+ "device": {
+  "type": "categorical"
+ },
+ "channel": {
+  "type": "categorical"
+ },
+ "country": {
+  "type": "categorical"
+ }
+}
