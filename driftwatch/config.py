@@ -1,24 +1,21 @@
-"""Settings for Drift Watch.
+"""Alert thresholds. The tuned values were chosen on the dev set only by
+eval/tune.py (rule fixed in advance: catch the most planted drifts while
+keeping the false-alarm rate on clean dev batches at or below 5%), then frozen
+before the held-out set was written. See eval/tuning_grid.json."""
 
-THRESHOLDS were chosen on the dev batches only (see eval/tune.py and
-eval/tuning_results.json) and then frozen: their SHA-256 hash is in
-eval/FROZEN.txt and a test fails if this file changes.
-"""
-
-# Fixed design constants (not tuned)
-N_BINS = 10              # quantile bins for numeric PSI
-PSI_EPS = 1e-4           # floor for empty bins so log() stays finite
-RANGE_MARGIN = 0.10      # undeclared limits: reference min/max widened by 10% of the span
-MISSING_Z = 3.0          # missing-rate rise must also exceed 3 binomial standard errors
-MISSING_TOKENS = ("", "na", "nan", "null", "none", "n/a")
-
-# Tuned on dev, then frozen
 THRESHOLDS = {
-    "numeric_rule": "both",   # "psi", "ks" or "both" (PSI and KS must agree)
-    "psi_numeric": 0.15,
-    "ks_alpha": 0.001,        # family-wise; divided by the number of numeric columns
-    "psi_categorical": 0.05,
-    "missing_abs": 0.05,      # absolute rise in missing share
-    "range_share": 0.01,      # share of values outside the valid range (or unparseable)
-    "new_category_share": 0.01,
+    # numeric distribution drift: alert when PSI >= psi_alert, or when the KS
+    # test is significant (p < ks_alpha) AND the gap is large enough (D >= ks_dmin)
+    "psi_alert": 0.25,
+    "ks_alpha": 0.001,
+    "ks_dmin": 0.08,
+    "psi_warn": 0.1,
+    # categorical drift
+    "cat_psi_alert": 0.05,
+    "new_cat_share": 0.005,
+    # data quality
+    "missing_min_increase": 0.01,
+    "missing_z": 4.0,
+    "range_share": 0.01,
+    "range_min_count": 3,
 }
