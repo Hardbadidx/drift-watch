@@ -1,0 +1,2633 @@
+{
+ "n_batches": 200,
+ "n_clean": 80,
+ "n_drifted": 120,
+ "detection_rate": 0.9833333333333333,
+ "detection_ci95": [
+  0.9412628731870861,
+  0.9954175314588486
+ ],
+ "detected": 118,
+ "flagged_any_rate": 0.9833333333333333,
+ "false_alarm_rate": 0.0,
+ "false_alarm_ci95": [
+  0.0,
+  0.0458197362645751
+ ],
+ "false_alarms": 0,
+ "extra_column_alerts_per_drifted_batch": 0.0,
+ "false_alarm_columns": {},
+ "by_kind": {
+  "category_mix": {
+   "detected": 18,
+   "flagged_any": 18,
+   "total": 20,
+   "rate": 0.9
+  },
+  "mean_shift": {
+   "detected": 20,
+   "flagged_any": 20,
+   "total": 20,
+   "rate": 1.0
+  },
+  "missing_spike": {
+   "detected": 20,
+   "flagged_any": 20,
+   "total": 20,
+   "rate": 1.0
+  },
+  "new_category": {
+   "detected": 20,
+   "flagged_any": 20,
+   "total": 20,
+   "rate": 1.0
+  },
+  "out_of_range": {
+   "detected": 20,
+   "flagged_any": 20,
+   "total": 20,
+   "rate": 1.0
+  },
+  "scale_change": {
+   "detected": 20,
+   "flagged_any": 20,
+   "total": 20,
+   "rate": 1.0
+  }
+ },
+ "by_kind_severity": {
+  "category_mix/mild": {
+   "detected": 8,
+   "total": 10
+  },
+  "category_mix/strong": {
+   "detected": 10,
+   "total": 10
+  },
+  "mean_shift/mild": {
+   "detected": 10,
+   "total": 10
+  },
+  "mean_shift/strong": {
+   "detected": 10,
+   "total": 10
+  },
+  "missing_spike/mild": {
+   "detected": 10,
+   "total": 10
+  },
+  "missing_spike/strong": {
+   "detected": 10,
+   "total": 10
+  },
+  "new_category/mild": {
+   "detected": 10,
+   "total": 10
+  },
+  "new_category/strong": {
+   "detected": 10,
+   "total": 10
+  },
+  "out_of_range/mild": {
+   "detected": 10,
+   "total": 10
+  },
+  "out_of_range/strong": {
+   "detected": 10,
+   "total": 10
+  },
+  "scale_change/mild": {
+   "detected": 10,
+   "total": 10
+  },
+  "scale_change/strong": {
+   "detected": 10,
+   "total": 10
+  }
+ },
+ "rows": [
+  {
+   "batch": "dev_000",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_001",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_002",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_003",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_004",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_005",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_006",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_007",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_008",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_009",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_010",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_011",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_012",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_013",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_014",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_015",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_016",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_017",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_018",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_019",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_020",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_021",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_022",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_023",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_024",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_025",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_026",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_027",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_028",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_029",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_030",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_031",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_032",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_033",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_034",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_035",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_036",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_037",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_038",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_039",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_040",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_041",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_042",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_043",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_044",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_045",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_046",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_047",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_048",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_049",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_050",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_051",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_052",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_053",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_054",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_055",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_056",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_057",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_058",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_059",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_060",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_061",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_062",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_063",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_064",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_065",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_066",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_067",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_068",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_069",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_070",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_071",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_072",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_073",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_074",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_075",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_076",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_077",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_078",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_079",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_080",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_081",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_082",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_083",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_084",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_085",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_086",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_087",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_088",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_089",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_090",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_091",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_092",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_093",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_094",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_095",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_096",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_097",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_098",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_099",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_100",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_101",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_102",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_103",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_104",
+   "kind": "new_category",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_105",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_106",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_107",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_108",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_109",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_110",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_111",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_112",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_113",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_114",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_115",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_116",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": false
+  },
+  {
+   "batch": "dev_117",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_118",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_119",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_120",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_121",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_122",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_123",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_124",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_125",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_126",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_127",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_128",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_129",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_130",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_131",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_132",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_133",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_134",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_135",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_136",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_137",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_138",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_139",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_140",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_141",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_142",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_143",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_144",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_145",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_146",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_147",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_148",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": false
+  },
+  {
+   "batch": "dev_149",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_150",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_151",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_152",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_153",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_154",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_155",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_156",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_157",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_158",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_159",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_160",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_161",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_162",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_163",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_164",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_165",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "channel",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "channel": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_166",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_167",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_168",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_169",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_170",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_171",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_172",
+   "kind": "scale_change",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_173",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_174",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "txn_amount",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "txn_amount": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_175",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_176",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_177",
+   "kind": "mean_shift",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_178",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_179",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_180",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_181",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_182",
+   "kind": "category_mix",
+   "severity": "mild",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_183",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_184",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_185",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_186",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_187",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_188",
+   "kind": "scale_change",
+   "severity": "strong",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "range",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_189",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_190",
+   "kind": "missing_spike",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_191",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_192",
+   "kind": "out_of_range",
+   "severity": "strong",
+   "column": "items_in_cart",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "items_in_cart": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_193",
+   "kind": "clean",
+   "severity": null,
+   "column": null,
+   "n_rows": 2000,
+   "status": "OK",
+   "alerts": {},
+   "detected": null
+  },
+  {
+   "batch": "dev_194",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "session_minutes",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "session_minutes": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_195",
+   "kind": "mean_shift",
+   "severity": "strong",
+   "column": "age",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "age": [
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_196",
+   "kind": "new_category",
+   "severity": "mild",
+   "column": "country",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "country": [
+     "new_category",
+     "drift"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_197",
+   "kind": "missing_spike",
+   "severity": "mild",
+   "column": "income",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "income": [
+     "missing"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_198",
+   "kind": "out_of_range",
+   "severity": "mild",
+   "column": "credit_score",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "credit_score": [
+     "range"
+    ]
+   },
+   "detected": true
+  },
+  {
+   "batch": "dev_199",
+   "kind": "category_mix",
+   "severity": "strong",
+   "column": "device",
+   "n_rows": 2000,
+   "status": "ALERT",
+   "alerts": {
+    "device": [
+     "drift"
+    ]
+   },
+   "detected": true
+  }
+ ],
+ "thresholds": {
+  "numeric_rule": "both",
+  "psi_numeric": 0.15,
+  "ks_alpha": 0.001,
+  "psi_categorical": 0.05,
+  "missing_abs": 0.05,
+  "range_share": 0.01,
+  "new_category_share": 0.01
+ }
+}

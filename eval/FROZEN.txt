@@ -1,0 +1,5 @@
+# Frozen after dev tuning, before the held-out set was written.
+dc9bc8291c3518dff8fa3780a0b03cc948eeb7855664f6ee59157bf8b08e8d2d  driftwatch/config.py
+e04dcfa46d04dcbc1217bb4251091901c5f880ebbb2ed74303c6508bc9220c5f  driftwatch/monitor.py
+eaaef5e7fdaea75134974e7c03d511cfab0faef99ced38ebc538f76bd32304e6  driftwatch/stats.py
+8c37ac8a68390c77a53ba8176d3369d92f8f44fc14be921b7b235a8bb2607b70  driftwatch/data.py

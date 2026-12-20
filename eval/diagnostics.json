@@ -1,0 +1,141 @@
+{
+ "gradual_shift": [
+  {
+   "column": "age",
+   "psi": 0.0829,
+   "ks_p": 5.467246715295634e-16,
+   "ks_significant": true
+  },
+  {
+   "column": "income",
+   "psi": 0.0686,
+   "ks_p": 5.246074184507047e-16,
+   "ks_significant": true
+  },
+  {
+   "column": "items_in_cart",
+   "psi": 0.0033,
+   "ks_p": 0.9443366862528354,
+   "ks_significant": false
+  },
+  {
+   "column": "items_in_cart",
+   "psi": 0.0028,
+   "ks_p": 0.7810755804304454,
+   "ks_significant": false
+  },
+  {
+   "column": "age",
+   "psi": 0.0385,
+   "ks_p": 5.494489275148348e-07,
+   "ks_significant": true
+  },
+  {
+   "column": "txn_amount",
+   "psi": 0.1056,
+   "ks_p": 1.5451527908591565e-17,
+   "ks_significant": true
+  },
+  {
+   "column": "session_minutes",
+   "psi": 0.0878,
+   "ks_p": 3.389843888095797e-12,
+   "ks_significant": true
+  },
+  {
+   "column": "session_minutes",
+   "psi": 0.0658,
+   "ks_p": 1.0147551782211008e-11,
+   "ks_significant": true
+  },
+  {
+   "column": "items_in_cart",
+   "psi": 0.0064,
+   "ks_p": 0.7966754210173029,
+   "ks_significant": false
+  },
+  {
+   "column": "txn_amount",
+   "psi": 0.0775,
+   "ks_p": 1.3541992436356115e-11,
+   "ks_significant": true
+  }
+ ],
+ "correlation_break": [
+  {
+   "psi_txn_amount": 0.0083,
+   "corr_log_income_txn": 0.042
+  },
+  {
+   "psi_txn_amount": 0.0059,
+   "corr_log_income_txn": 0.016
+  },
+  {
+   "psi_txn_amount": 0.0036,
+   "corr_log_income_txn": 0.038
+  },
+  {
+   "psi_txn_amount": 0.0027,
+   "corr_log_income_txn": -0.027
+  },
+  {
+   "psi_txn_amount": 0.0086,
+   "corr_log_income_txn": 0.048
+  },
+  {
+   "psi_txn_amount": 0.0039,
+   "corr_log_income_txn": -0.021
+  },
+  {
+   "psi_txn_amount": 0.0084,
+   "corr_log_income_txn": 0.002
+  },
+  {
+   "psi_txn_amount": 0.0031,
+   "corr_log_income_txn": 0.028
+  },
+  {
+   "psi_txn_amount": 0.0058,
+   "corr_log_income_txn": 0.009
+  },
+  {
+   "psi_txn_amount": 0.0038,
+   "corr_log_income_txn": 0.035
+  }
+ ],
+ "false_alarms": [
+  {
+   "batch": "holdout_056",
+   "n_rows": 500,
+   "note": null,
+   "alerts": {
+    "channel": [
+     "drift"
+    ]
+   },
+   "psi": 0.0511,
+   "missing_rate": 0.0,
+   "ref_missing_rate": 0.005125
+  }
+ ],
+ "reference_corr_log_income_txn": 0.486,
+ "summary": {
+  "gradual_shift_max_psi": 0.1056,
+  "gradual_shift_ks_significant": 7,
+  "correlation_break_max_psi": 0.0086,
+  "correlation_break_corr_range": [
+   -0.027,
+   0.048
+  ]
+ },
+ "what_if_ks_only_same_alpha": {
+  "detection_rate": 0.8555555555555555,
+  "false_alarm_rate": 0.18571428571428572,
+  "gradual_shift": {
+   "detected": 7,
+   "flagged_any": 7,
+   "total": 10,
+   "rate": 0.7
+  }
+ }
+}
