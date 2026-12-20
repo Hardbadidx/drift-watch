@@ -1,45 +1,42 @@
-"""The recorded numbers can be reproduced from the code."""
-
-import hashlib
+"""Every number in the README comes from these recorded runs."""
 import json
 import os
+import subprocess
+import sys
 
-import run_holdout
-from common import ROOT, reference_profile, run_batches, score
-from dev_data import dev_batches
+from common import score
+from freeze import FROZEN, digest, read_frozen
+from run_dev import dev_stats
 
+from driftwatch.config import THRESHOLDS
 
-def _load(name):
-    with open(os.path.join(ROOT, "eval", name), encoding="utf-8") as f:
-        return json.load(f)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def test_frozen_files_unchanged():
-    with open(os.path.join(ROOT, "eval", "FROZEN.txt"), encoding="utf-8") as f:
-        lines = [ln.split() for ln in f if ln.strip() and not ln.startswith("#")]
-    assert len(lines) == 7
-    for h, p in lines:
-        with open(os.path.join(ROOT, p), "rb") as g:
-            assert hashlib.sha256(g.read().replace(b"\r\n", b"\n")).hexdigest() == h, p
+    frozen = read_frozen()
+    for rel in FROZEN:
+        assert frozen[rel] == digest(rel), f"{rel} changed after the rules were frozen"
+
+
+def test_thresholds_are_the_tuned_ones():
+    with open(os.path.join(ROOT, "eval", "tuning_results.json")) as fh:
+        assert json.load(fh)["chosen"]["thresholds"] == THRESHOLDS
 
 
 def test_dev_results_reproduce():
-    res = score(run_batches(reference_profile(), dev_batches()))
-    assert json.dumps(res, sort_keys=True) == json.dumps(_load("dev_results.json"), sort_keys=True)
+    labels, stats = dev_stats()
+    s = json.loads(json.dumps(score(labels, stats, THRESHOLDS, keep_rows=True)))
+    with open(os.path.join(ROOT, "eval", "dev_results.json")) as fh:
+        rec = json.load(fh)
+    rec.pop("thresholds")
+    assert s == rec
+    assert s["detected"] == 118 and s["n_drifted"] == 120 and s["false_alarms"] == 0
 
 
 def test_holdout_first_run_reproduces():
-    _, res = run_holdout.compute()
-    assert json.dumps(res, sort_keys=True) == json.dumps(_load("holdout_first_run.json")["results"], sort_keys=True)
-
-
-def test_holdout_is_not_rerun(capsys):
-    assert run_holdout.main() == 1  # refuses to overwrite the first run
-
-
-def test_holdout_differs_from_dev():
-    hold = _load("holdout_first_run.json")["results"]
-    assert hold["n_batches"] == 250 and hold["n_clean"] == 100
-    assert {"segment_mix", "correlation_break", "rounding", "stuck_default", "category_rename"} <= set(hold["by_kind"])
-    dev = _load("dev_results.json")
-    assert dev["n_batches"] == 180 and "rounding" not in dev["by_kind"]
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "eval", "run_holdout.py"), "--verify"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    with open(os.path.join(ROOT, "eval", "holdout_first_run.json")) as fh:
+        h = json.load(fh)
+    assert h["detected"] == 70 and h["n_drifted"] == 90 and h["false_alarms"] == 1 and h["n_clean"] == 70
