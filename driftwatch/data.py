@@ -1,251 +1,223 @@
-"""Synthetic online-order data, planted drifts, and CSV input/output.
+"""Synthetic online-shop checkout data with planted, labelled problems.
 
-A "table" in this project is a plain dict: column name -> 1-D numpy array.
-Numeric columns are float arrays with NaN for missing values.
-Categorical columns are object arrays of str with "" for missing values.
+Each row is one checkout session: customer age, monthly income, credit score,
+basket value, minutes on site, items in cart, device, marketing channel and
+country. Clean batches vary a little from day to day (as real data does);
+drifted batches have exactly one planted problem on one column, recorded in
+the label so detection can be scored.
 """
-
 from __future__ import annotations
-
-import csv
-import math
 
 import numpy as np
 
-NUMERIC = ["order_value", "items", "discount_pct", "customer_age",
-           "account_age_days", "delivery_km", "hour"]
-CATEGORICAL = ["payment_method", "device", "region"]
+NUMERIC = ["age", "income", "credit_score", "txn_amount", "session_minutes", "items_in_cart"]
+CATEGORICAL = ["device", "channel", "country"]
 COLUMNS = NUMERIC + CATEGORICAL
 
-# Hard limits a valid value must respect (a "schema"). Anything outside is a
-# data-quality error, not drift.
-SCHEMA_BOUNDS = {
-    "order_value": (0.0, 100000.0),
-    "items": (1.0, 100.0),
-    "discount_pct": (0.0, 100.0),
-    "customer_age": (16.0, 110.0),
-    "account_age_days": (0.0, 20000.0),
-    "delivery_km": (0.0, 500.0),
-    "hour": (0.0, 23.0),
+# Declared valid ranges (also in data/schema.json). None = learn from reference.
+SCHEMA = {
+    "age": {"type": "numeric", "min": 18, "max": 100},
+    "income": {"type": "numeric", "min": 0},
+    "credit_score": {"type": "numeric", "min": 300, "max": 850},
+    "txn_amount": {"type": "numeric", "min": 0},
+    "session_minutes": {"type": "numeric", "min": 0, "max": 1440},
+    "items_in_cart": {"type": "numeric", "min": 0, "max": 200},
+    "device": {"type": "categorical"},
+    "channel": {"type": "categorical"},
+    "country": {"type": "categorical"},
 }
 
-PAYMENT = (["card", "ewallet", "bank_transfer", "cod"], [0.45, 0.30, 0.15, 0.10])
-DEVICE = (["mobile", "desktop", "tablet"], [0.68, 0.27, 0.05])
-REGION = (["central", "north", "south", "east", "borneo"], [0.40, 0.20, 0.18, 0.10, 0.12])
-DISCOUNTS = ([5, 10, 15, 20, 25, 30, 40, 50], [0.22, 0.25, 0.14, 0.14, 0.08, 0.08, 0.05, 0.04])
-BASE_MISSING = {"customer_age": 0.010, "delivery_km": 0.005}
-
-# The kinds of planted drift used on the dev set, with three magnitudes each
-# (small, medium, large) and the columns each one can be applied to.
-DRIFT_TYPES = {
-    "mean_shift": {"magnitudes": [0.10, 0.25, 0.50],
-                   "columns": ["order_value", "customer_age", "account_age_days", "delivery_km"]},
-    "scale_change": {"magnitudes": [0.15, 0.30, 0.60],
-                     "columns": ["order_value", "customer_age", "delivery_km"]},
-    "missing_spike": {"magnitudes": [0.03, 0.08, 0.25],
-                      "columns": ["customer_age", "delivery_km", "order_value", "region", "device"]},
-    "unit_error": {"magnitudes": [0.005, 0.02, 0.10],
-                   "columns": ["order_value", "delivery_km"]},
-    "category_shift": {"magnitudes": [0.03, 0.08, 0.20],
-                       "columns": ["payment_method", "device", "region"]},
-    "new_category": {"magnitudes": [0.01, 0.03, 0.10],
-                     "columns": ["payment_method", "region"]},
+DEFAULT_POP = {
+    "age_shape": 4.0, "age_scale": 4.5,
+    "income_log_mean": 8.3, "income_log_sd": 0.5,
+    "credit_mean": 680.0, "credit_sd": 60.0,
+    "txn_log_base": 4.0, "txn_income_beta": 0.7, "txn_log_sd": 0.55,
+    "session_shape": 2.0, "session_scale": 6.0,
+    "items_base": 1.0, "items_per_minute": 1 / 8,
+    "device": {"mobile": 0.62, "desktop": 0.30, "tablet": 0.08},
+    "channel": {"organic": 0.35, "paid_search": 0.25, "social": 0.20, "email": 0.12, "referral": 0.08},
+    "country": {"MY": 0.40, "SG": 0.20, "IN": 0.15, "DE": 0.13, "UK": 0.12},
+    "missing": {"income": 0.02, "credit_score": 0.01, "channel": 0.01},
 }
-MAGNITUDE_NAMES = ["small", "medium", "large"]
 
 
-def _choice(rng, options, n):
-    values, probs = options
-    p = np.asarray(probs, dtype=float)
-    return np.asarray(values, dtype=object)[rng.choice(len(values), size=n, p=p / p.sum())]
+def _dirichlet(rng, probs: dict, concentration: float) -> dict:
+    keys = list(probs)
+    g = rng.gamma(np.array([probs[k] for k in keys]) * concentration, 1.0)
+    g = g / g.sum()
+    return dict(zip(keys, g))
 
 
-def _orders(rng, n, weekend_share, value_shift=0.0, mobile_extra=0.0):
-    """Draw n orders. weekend_share is the share of rows from weekend days."""
-    weekend = rng.random(n) < weekend_share
-    items = 1 + rng.poisson(1.3, n)
-    log_mu = 3.3 + 0.18 * items + 0.06 * weekend + value_shift
-    order_value = np.round(np.exp(rng.normal(log_mu, 0.55)), 2)
+def jitter_pop(rng, pop: dict, strength: float = 1.0) -> dict:
+    """Day-to-day natural variation of a clean batch (small, realistic)."""
+    p = {k: (dict(v) if isinstance(v, dict) else v) for k, v in pop.items()}
+    s = strength
+    p["age_scale"] *= 1 + rng.normal(0, 0.02 * s)
+    p["income_log_mean"] += rng.normal(0, 0.02 * s)
+    p["credit_mean"] += rng.normal(0, 2.0 * s)
+    p["txn_log_base"] += rng.normal(0, 0.03 * s)
+    p["session_scale"] *= 1 + rng.normal(0, 0.03 * s)
+    for c in CATEGORICAL:
+        p[c] = _dirichlet(rng, p[c], 600 / max(s, 1e-6))
+    p["missing"] = {k: v * rng.uniform(1 - 0.3 * s, 1 + 0.3 * s) for k, v in p["missing"].items()}
+    return p
 
-    discount = np.zeros(n)
-    has_disc = rng.random(n) < 0.40
-    disc_vals, disc_p = DISCOUNTS
-    discount[has_disc] = np.asarray(disc_vals, float)[
-        rng.choice(len(disc_vals), size=int(has_disc.sum()), p=np.asarray(disc_p) / sum(disc_p))]
 
-    age = np.clip(np.round(rng.normal(36, 11, n)), 18, 85)
-    account = np.minimum(np.floor(rng.gamma(0.8, 400.0, n)), 4000)
-    km = np.round(rng.gamma(2.0, 6.0, n), 1)
-
-    u = rng.random(n)
-    lunch = rng.normal(12.5, 1.5, n)
-    evening = rng.normal(20.5 + 0.5 * weekend, 2.0, n)
-    anytime = rng.uniform(0, 24, n)
-    hour = np.where(u < 0.30, lunch, np.where(u < 0.80, evening, anytime))
-    hour = np.floor(hour) % 24
-
-    dev_vals, dev_p = DEVICE
-    device = np.empty(n, dtype=object)
-    p_weekday = np.asarray(dev_p, float)
-    p_weekend = p_weekday + np.array([0.06, -0.05, -0.01])
-    for mask, p in ((~weekend, p_weekday), (weekend, p_weekend)):
-        k = int(mask.sum())
-        if k:
-            q = p.copy()
-            q[0] += mobile_extra
-            q[1] -= mobile_extra
-            device[mask] = np.asarray(dev_vals, dtype=object)[rng.choice(3, size=k, p=q / q.sum())]
-
-    table = {
-        "order_value": order_value.astype(float),
-        "items": items.astype(float),
-        "discount_pct": discount,
-        "customer_age": age.astype(float),
-        "account_age_days": account.astype(float),
-        "delivery_km": km.astype(float),
-        "hour": hour.astype(float),
-        "payment_method": _choice(rng, PAYMENT, n),
-        "device": device,
-        "region": _choice(rng, REGION, n),
+def sample(rng, n: int, pop: dict = DEFAULT_POP) -> dict:
+    """Draw n rows. Returns {column: numpy array} (numeric NaN = missing; '' = missing)."""
+    age = np.clip(np.round(18 + rng.gamma(pop["age_shape"], pop["age_scale"], n)), 18, 95)
+    income = np.round(np.exp(rng.normal(pop["income_log_mean"], pop["income_log_sd"], n)), 2)
+    credit = np.round(np.clip(rng.normal(pop["credit_mean"], pop["credit_sd"], n), 300, 850))
+    log_txn = (pop["txn_log_base"] + pop["txn_income_beta"] * (np.log(income) - 8.3)
+               + rng.normal(0, pop["txn_log_sd"], n))
+    txn = np.round(np.exp(log_txn), 2)
+    session = np.round(rng.gamma(pop["session_shape"], pop["session_scale"], n), 1)
+    items = np.minimum(rng.poisson(pop["items_base"] + pop["items_per_minute"] * session), 200).astype(float)
+    t = {
+        "age": age, "income": income, "credit_score": credit, "txn_amount": txn,
+        "session_minutes": session, "items_in_cart": items,
     }
-    for col, rate in BASE_MISSING.items():
-        miss = rng.random(n) < rate
-        table[col][miss] = np.nan
-    return table
-
-
-def generate_reference(n=10000, seed=7):
-    """Reference (training-time) data: a mix of weekday and weekend orders."""
-    rng = np.random.default_rng(seed)
-    return _orders(rng, n, weekend_share=2 / 7)
-
-
-def generate_clean_batch(rng, n, day_type):
-    """A batch with no planted drift: one weekday or weekend day of orders.
-
-    Clean batches still differ from the reference in harmless ways: a weekend
-    day has higher order values and more mobile orders than the weekly mix,
-    and every day has a little random wobble.
-    """
-    weekend_share = 1.0 if day_type == "weekend" else 0.0
-    wobble = float(rng.normal(0, 0.02))
-    mobile_extra = float(rng.normal(0, 0.01))
-    return _orders(rng, n, weekend_share, value_shift=wobble, mobile_extra=mobile_extra)
-
-
-def _is_cat(col):
-    return col in CATEGORICAL
-
-
-def apply_drift(table, kind, column, magnitude, rng):
-    """Return a copy of table with one planted drift of the given kind."""
-    t = {k: v.copy() for k, v in table.items()}
-    x = t[column]
-    n = len(x)
-    if kind == "mean_shift":
-        sd = float(np.nanstd(x))
-        y = x + magnitude * sd
-        if column in ("customer_age", "account_age_days"):
-            y = np.round(y)
-        elif column == "delivery_km":
-            y = np.round(y, 1)
+    for c in CATEGORICAL:
+        keys = list(pop[c])
+        pr = np.array([pop[c][k] for k in keys])
+        t[c] = np.array(keys, dtype=object)[rng.choice(len(keys), size=n, p=pr / pr.sum())]
+    for col, rate in pop["missing"].items():
+        mask = rng.random(n) < rate
+        if col in CATEGORICAL:
+            t[col] = t[col].copy()
+            t[col][mask] = ""
         else:
-            y = np.round(y, 2)
-        t[column] = y
-    elif kind == "scale_change":
-        med = float(np.nanmedian(x))
-        y = med + (x - med) * (1 + magnitude)
-        lo, hi = SCHEMA_BOUNDS[column]
-        y = np.clip(y, lo if column != "order_value" else 0.5, hi)
-        t[column] = np.round(y, 0 if column == "customer_age" else (1 if column == "delivery_km" else 2))
-    elif kind == "missing_spike":
-        miss = rng.random(n) < magnitude
-        if _is_cat(column):
-            x[miss] = ""
-        else:
-            x[miss] = np.nan
-    elif kind == "unit_error":
-        hit = rng.random(n) < magnitude
-        factor = 100.0 if column == "order_value" else 1000.0  # cents, metres
-        x[hit] = np.round(x[hit] * factor, 2)
-    elif kind == "category_shift":
-        target = {"payment_method": "cod", "device": "tablet", "region": "east"}[column]
-        hit = rng.random(n) < magnitude
-        x[hit] = target
-    elif kind == "new_category":
-        new = {"payment_method": "crypto", "region": "overseas"}[column]
-        hit = rng.random(n) < magnitude
-        x[hit] = new
-    else:
-        raise ValueError(f"unknown drift kind: {kind}")
+            t[col] = t[col].copy()
+            t[col][mask] = np.nan
     return t
 
 
-def n_rows(table):
-    return len(next(iter(table.values())))
-
-
-def _fmt(v):
-    if isinstance(v, str):
-        return v
-    if v is None or (isinstance(v, float) and math.isnan(v)):
-        return ""
-    if float(v).is_integer():
-        return str(int(v))
-    return repr(round(float(v), 6))
-
-
-def write_csv(table, path, columns=None):
-    columns = columns or list(table.keys())
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(columns)
-        for i in range(n_rows(table)):
-            w.writerow([_fmt(table[c][i]) for c in columns])
-
-
-def _to_float(s):
-    s = s.strip()
-    if s == "" or s.lower() in ("na", "nan", "null", "none"):
-        return math.nan
-    return float(s)
-
-
-def read_csv(path, numeric=None):
-    """Read a CSV into a table.
-
-    numeric: optional list of column names to treat as numbers. Without it, a
-    column is numeric when every non-empty value parses as a number.
-    """
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.reader(f))
-    if not rows:
-        raise ValueError(f"{path} is empty")
-    header = [h.strip() for h in rows[0]]
-    body = [r + [""] * (len(header) - len(r)) for r in rows[1:]]
-    table = {}
-    for j, col in enumerate(header):
-        raw = [r[j].strip() for r in body]
-        if numeric is not None:
-            is_num = col in numeric
+def to_strings(t: dict) -> dict[str, list[str]]:
+    """Format arrays like a CSV export would (integers without '.0')."""
+    out = {}
+    for c in COLUMNS:
+        v = t[c]
+        if c in CATEGORICAL:
+            out[c] = [str(x) for x in v]
         else:
-            is_num = True
-            for s in raw:
-                if s == "" or s.lower() in ("na", "nan", "null", "none"):
-                    continue
-                try:
-                    float(s)
-                except ValueError:
-                    is_num = False
-                    break
-        if is_num:
-            vals = []
-            for s in raw:
-                try:
-                    vals.append(_to_float(s))
-                except ValueError:
-                    vals.append(math.nan)  # a non-number in a numeric column counts as missing
-            table[col] = np.asarray(vals, dtype=float)
-        else:
-            table[col] = np.asarray(raw, dtype=object)
-    return table
+            col = []
+            for x in v:
+                if isinstance(x, str):
+                    col.append(x)
+                elif np.isnan(x):
+                    col.append("")
+                elif float(x).is_integer():
+                    col.append(str(int(x)))
+                else:
+                    col.append(f"{x:.2f}".rstrip("0").rstrip("."))
+            out[c] = col
+    return out
+
+
+# ------------------------------------------------------------ planted drifts
+# Severity levels used on the dev set
+DEV_SEVERITY = {
+    "mean_shift": {"mild": 0.35, "strong": 0.8},        # shift in reference standard deviations
+    "scale_change": {"mild": 1.4, "strong": 2.0},       # spread multiplied around the mean
+    "category_mix": {"mild": 0.12, "strong": 0.30},     # share moved away from the top category
+    "missing_spike": {"mild": 0.06, "strong": 0.25},    # extra share of blank values
+    "out_of_range": {"mild": 0.015, "strong": 0.06},    # share of impossible values
+    "new_category": {"mild": 0.02, "strong": 0.08},     # share of an unseen label
+}
+NUMERIC_TYPES = {"mean_shift", "scale_change", "out_of_range"}
+CATEGORICAL_TYPES = {"category_mix", "new_category"}
+ANY_TYPES = {"missing_spike"}
+
+NEW_LABELS = {"device": "smart_tv", "channel": "affiliate", "country": "ID"}
+IMPOSSIBLE = {
+    "age": [0, 150], "income": [-1500.0, -1.0], "credit_score": [0, 999],
+    "txn_amount": [-25.0, -0.01], "session_minutes": [-1.0, 2000.0], "items_in_cart": [-3, 500],
+}
+REF_STATS = {}  # filled lazily: reference mean/std per numeric column
+
+
+def ref_stats(pop: dict = DEFAULT_POP, seed: int = 12345) -> dict:
+    key = id(pop)
+    if key not in REF_STATS:
+        t = sample(np.random.default_rng(seed), 20000, pop)
+        REF_STATS[key] = {c: (float(np.nanmean(t[c])), float(np.nanstd(t[c]))) for c in NUMERIC}
+    return REF_STATS[key]
+
+
+def apply_drift(rng, t: dict, kind: str, column: str, level: float, pop: dict = DEFAULT_POP) -> dict:
+    """Plant one problem of a given kind and strength on one column (in place)."""
+    n = len(t[column])
+    if kind == "mean_shift":
+        mu, sd = ref_stats(pop)[column]
+        x = t[column] + level * sd
+        t[column] = np.round(x) if column in ("age", "credit_score", "items_in_cart") else np.round(x, 2)
+    elif kind == "scale_change":
+        x = t[column]
+        m = np.nanmean(x)
+        y = m + (x - m) * level
+        t[column] = np.round(y) if column in ("age", "credit_score", "items_in_cart") else np.round(y, 2)
+    elif kind == "out_of_range":
+        idx = rng.choice(n, size=max(1, int(round(level * n))), replace=False)
+        x = t[column].copy()
+        lo, hi = IMPOSSIBLE[column]
+        x[idx] = rng.choice([lo, hi], size=len(idx))
+        t[column] = x
+    elif kind == "missing_spike":
+        mask = rng.random(n) < level
+        x = t[column].copy()
+        x[mask] = "" if column in CATEGORICAL else np.nan
+        t[column] = x
+    elif kind == "category_mix":
+        x = t[column].copy()
+        present = x[x != ""]
+        top = max(set(present), key=lambda c: (present == c).sum())
+        others = [c for c in pop[column] if c != top]
+        idx = np.where(x == top)[0]
+        k = min(len(idx), int(round(level * n)))
+        chosen = rng.choice(idx, size=k, replace=False)
+        x[chosen] = np.array(others, dtype=object)[rng.integers(0, len(others), size=k)]
+        t[column] = x
+    elif kind == "new_category":
+        x = t[column].copy()
+        k = max(1, int(round(level * n)))
+        idx = rng.choice(n, size=k, replace=False)
+        x[idx] = NEW_LABELS[column]
+        t[column] = x
+    else:
+        raise ValueError(f"unknown drift kind {kind}")
+    return t
+
+
+def columns_for(kind: str) -> list[str]:
+    if kind in NUMERIC_TYPES:
+        return NUMERIC
+    if kind in CATEGORICAL_TYPES:
+        return CATEGORICAL
+    return COLUMNS
+
+
+def reference(seed: int = 2024, n: int = 10000, pop: dict = DEFAULT_POP) -> dict[str, list[str]]:
+    return to_strings(sample(np.random.default_rng(seed), n, pop))
+
+
+def dev_batches(seed: int = 7, n_rows: int = 2000, n_clean: int = 80, per_cell: int = 10):
+    """The dev set: n_clean clean batches and per_cell drifted batches for
+    each (drift type, severity). Yields (label, table)."""
+    rng = np.random.default_rng(seed)
+    jobs = [("clean", None, None)] * n_clean
+    for kind in DEV_SEVERITY:
+        for sev in ("mild", "strong"):
+            jobs += [(kind, sev, None)] * per_cell
+    order = rng.permutation(len(jobs))
+    for i, j in enumerate(order):
+        kind, sev, _ = jobs[j]
+        brng = np.random.default_rng([seed, int(i)])
+        pop = jitter_pop(brng, DEFAULT_POP)
+        t = sample(brng, n_rows, pop)
+        label = {"batch": f"dev_{i:03d}", "kind": kind, "severity": sev, "column": None, "n_rows": n_rows}
+        if kind != "clean":
+            cols = columns_for(kind)
+            col = cols[int(brng.integers(0, len(cols)))]
+            apply_drift(brng, t, kind, col, DEV_SEVERITY[kind][sev])
+            label["column"] = col
+        yield label, to_strings(t)

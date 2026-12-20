@@ -1,139 +1,252 @@
-"""Check one batch of data against a reference profile."""
+"""Profile a reference dataset, then check new batches against it.
 
+A table is a dict {column name: list of raw string values}, exactly what a
+CSV file holds. Two steps:
+
+1. fit_reference(table, schema) -> profile (plain JSON-friendly dict)
+2. check_batch(profile, table) -> per-column statistics
+   decide(stats, thresholds)   -> alerts (what a human should look at)
+
+Statistics and decisions are separate so the dev tuning can try many
+thresholds on the same statistics.
+"""
 from __future__ import annotations
+
+import csv
+import io
+import math
 
 import numpy as np
 
-from .checks import ks_2samp, missing_z, psi
-from .config import THRESHOLDS
-from .profile import bin_shares, numeric_bins
+from .config import MISSING_TOKENS, MISSING_Z, N_BINS, RANGE_MARGIN, THRESHOLDS
+from .stats import ks_2samp, psi
+
+_MISSING = set(MISSING_TOKENS)
 
 
-def _r(v, nd=6):
-    return round(float(v), nd)
+# ---------------------------------------------------------------- reading
+def read_csv(path_or_text: str, is_text: bool = False) -> dict[str, list[str]]:
+    """Read a CSV file (or CSV text) into {column: [raw strings]}."""
+    if is_text:
+        fh = io.StringIO(path_or_text)
+    else:
+        fh = open(path_or_text, newline="", encoding="utf-8-sig")
+    with fh:
+        reader = csv.reader(fh)
+        header = [h.strip() for h in next(reader)]
+        cols: dict[str, list[str]] = {h: [] for h in header}
+        for row in reader:
+            if not row:
+                continue
+            for i, h in enumerate(header):
+                cols[h].append(row[i] if i < len(row) else "")
+    return cols
 
 
-def _check_numeric(spec, x, th):
-    n = len(x)
-    miss = np.isnan(x)
-    v = x[~miss]
-    stats = {"n": int(n), "n_present": int(len(v))}
-    reasons = []
-    mr = float(miss.mean()) if n else 0.0
-    stats["missing_rate"] = _r(mr)
-    stats["missing_ref"] = spec["missing_rate"]
-    z = missing_z(spec["missing_rate"], mr, n)
-    stats["missing_z"] = _r(z, 3)
-    if mr - spec["missing_rate"] >= th["missing_min_increase"] and z >= th["missing_z"]:
-        reasons.append(f"missing values up: {mr:.1%} vs {spec['missing_rate']:.1%} in reference")
-
-    invalid = 0
-    if spec.get("schema"):
-        lo, hi = spec["schema"]
-        invalid = int(np.sum((v < lo) | (v > hi)))
-    stats["invalid_count"] = invalid
-    if invalid > 0:
-        reasons.append(f"{invalid} value(s) outside the valid range {spec['schema'][0]:g} to {spec['schema'][1]:g}")
-
-    lo, hi = spec["range"]
-    out = int(np.sum((v < lo) | (v > hi)))
-    share = out / len(v) if len(v) else 0.0
-    stats["out_of_range_share"] = _r(share)
-    if share >= th["range_share"] and out >= th["range_min_count"]:
-        reasons.append(f"{share:.1%} of values outside the usual range {lo:g} to {hi:g}")
-
-    edges = spec["edges"]
-    b = bin_shares(numeric_bins(edges, v), len(edges) + 1) if len(v) else np.zeros(len(edges) + 1)
-    p = psi(spec["ref_shares"], b) if len(v) else 0.0
-    d, pval = ks_2samp(spec["ks_sample"], v)
-    stats.update({"psi": _r(p), "ks_d": _r(d), "ks_p": float(f"{pval:.6g}"),
-                  "batch_shares": [_r(s) for s in b],
-                  "mean": _r(v.mean()) if len(v) else None,
-                  "p50": _r(np.quantile(v, 0.5)) if len(v) else None})
-    if p >= th["psi_alert"]:
-        reasons.append(f"distribution shift: PSI {p:.3f}")
-    if pval < th["ks_alpha"] and d >= th["ks_dmin"]:
-        reasons.append(f"distribution shift: KS D {d:.3f} (p {pval:.2g})")
-    warn = (not reasons) and p >= th["psi_warn"]
-    return stats, reasons, warn
+def write_csv(table: dict[str, list[str]], path: str) -> None:
+    names = list(table)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(names)
+        for row in zip(*(table[n] for n in names)):
+            w.writerow(row)
 
 
-def _check_categorical(spec, x, th):
-    n = len(x)
-    x = np.asarray(x, dtype=object).astype(str)
-    miss = x == ""
-    v = x[~miss]
-    stats = {"n": int(n), "n_present": int(len(v))}
-    reasons = []
-    mr = float(miss.mean()) if n else 0.0
-    stats["missing_rate"] = _r(mr)
-    stats["missing_ref"] = spec["missing_rate"]
-    z = missing_z(spec["missing_rate"], mr, n)
-    stats["missing_z"] = _r(z, 3)
-    if mr - spec["missing_rate"] >= th["missing_min_increase"] and z >= th["missing_z"]:
-        reasons.append(f"missing values up: {mr:.1%} vs {spec['missing_rate']:.1%} in reference")
-
-    cats = spec["categories"]
-    known = {c: i for i, c in enumerate(cats)}
-    counts = np.zeros(len(cats) + 1)
-    new = {}
-    for s in v:
-        i = known.get(s)
-        if i is None:
-            counts[-1] += 1
-            new[s] = new.get(s, 0) + 1
-        else:
-            counts[i] += 1
-    total = counts.sum()
-    b = counts / total if total else counts
-    p = psi(list(spec["ref_shares"]) + [0.0], b) if total else 0.0
-    new_share = float(b[-1]) if total else 0.0
-    stats.update({"psi": _r(p), "new_share": _r(new_share),
-                  "new_values": dict(sorted(new.items(), key=lambda kv: -kv[1])[:5]),
-                  "batch_shares": [_r(s) for s in b]})
-    if new_share >= th["new_cat_share"]:
-        top = ", ".join(f"'{k}'" for k in list(stats["new_values"])[:3])
-        reasons.append(f"unseen values ({new_share:.1%}): {top}")
-    if p >= th["cat_psi_alert"]:
-        reasons.append(f"category mix changed: PSI {p:.3f}")
-    warn = (not reasons) and p >= th["cat_psi_alert"] / 2
-    return stats, reasons, warn
+def is_missing(v: str) -> bool:
+    return v.strip().lower() in _MISSING
 
 
-def check_batch(profile, batch, thresholds=None):
-    """Run every check on every column. Returns a JSON-ready report dict."""
-    th = dict(THRESHOLDS)
-    if thresholds:
-        th.update(thresholds)
-    n = len(next(iter(batch.values()))) if batch else 0
-    report = {"n_rows": int(n), "columns": {}, "missing_columns": [], "extra_columns": []}
-    for col, spec in profile["columns"].items():
-        if col not in batch:
-            report["missing_columns"].append(col)
-            report["columns"][col] = {"type": spec["type"], "status": "alert",
-                                      "reasons": ["column missing from batch"], "stats": {}}
+def parse_numeric(values: list[str]):
+    """Return (floats of parseable values, n_missing, n_unparseable)."""
+    out, n_miss, n_bad = [], 0, 0
+    for v in values:
+        if is_missing(v):
+            n_miss += 1
             continue
-        x = batch[col]
-        if spec["type"] == "numeric":
-            if x.dtype.kind != "f":
-                conv = []
-                for s in x:
-                    try:
-                        conv.append(float(s) if str(s).strip() != "" else np.nan)
-                    except ValueError:
-                        conv.append(np.nan)
-                x = np.asarray(conv, float)
-            stats, reasons, warn = _check_numeric(spec, x, th)
+        try:
+            x = float(v)
+        except ValueError:
+            n_bad += 1
+            continue
+        if math.isnan(x) or math.isinf(x):
+            n_bad += 1
+            continue
+        out.append(x)
+    return np.asarray(out, dtype=float), n_miss, n_bad
+
+
+def _looks_numeric(values: list[str]) -> bool:
+    present = [v for v in values if not is_missing(v)]
+    if not present:
+        return False
+    ok = 0
+    for v in present:
+        try:
+            float(v)
+            ok += 1
+        except ValueError:
+            pass
+    return ok / len(present) >= 0.95
+
+
+# ---------------------------------------------------------------- profile
+def fit_reference(table: dict[str, list[str]], schema: dict | None = None) -> dict:
+    """Learn what 'normal' looks like from a reference table."""
+    schema = schema or {}
+    cols = {}
+    for name, values in table.items():
+        spec = schema.get(name, {})
+        kind = spec.get("type") or ("numeric" if _looks_numeric(values) else "categorical")
+        n = len(values)
+        if kind == "numeric":
+            x, n_miss, _ = parse_numeric(values)
+            x.sort()
+            qs = np.quantile(x, np.linspace(0, 1, N_BINS + 1)[1:-1]) if len(x) else np.array([])
+            edges = np.unique(qs)
+            ref_shares = _numeric_shares(x, edges)
+            span = float(x[-1] - x[0]) if len(x) else 0.0
+            lo = spec.get("min")
+            hi = spec.get("max")
+            lo = float(lo) if lo is not None else (float(x[0]) - RANGE_MARGIN * span if len(x) else -math.inf)
+            hi = float(hi) if hi is not None else (float(x[-1]) + RANGE_MARGIN * span if len(x) else math.inf)
+            cols[name] = {
+                "type": "numeric",
+                "n": n,
+                "missing_rate": n_miss / n if n else 0.0,
+                "edges": [float(e) for e in edges],
+                "shares": [float(s) for s in ref_shares],
+                "sorted_values": [float(v) for v in x],
+                "range": [lo, hi],
+                "range_declared": [spec.get("min") is not None, spec.get("max") is not None],
+                "mean": float(x.mean()) if len(x) else 0.0,
+                "std": float(x.std()) if len(x) else 0.0,
+            }
         else:
-            if x.dtype.kind == "f":
-                x = np.asarray(["" if np.isnan(t) else f"{t:g}" for t in x], dtype=object)
-            stats, reasons, warn = _check_categorical(spec, x, th)
-        status = "alert" if reasons else ("warn" if warn else "ok")
-        report["columns"][col] = {"type": spec["type"], "status": status,
-                                  "reasons": reasons, "stats": stats}
-    report["extra_columns"] = [c for c in batch if c not in profile["columns"]]
-    alerts = [c for c, r in report["columns"].items() if r["status"] == "alert"]
-    report["alert_columns"] = alerts
-    report["problems"] = ["batch has no rows"] if n == 0 else []
-    report["status"] = "alert" if (alerts or report["problems"]) else "ok"
-    return report
+            present = [v.strip() for v in values if not is_missing(v)]
+            counts: dict[str, int] = {}
+            for v in present:
+                counts[v] = counts.get(v, 0) + 1
+            total = len(present)
+            cats = sorted(counts, key=lambda c: (-counts[c], c))
+            cols[name] = {
+                "type": "categorical",
+                "n": n,
+                "missing_rate": (n - total) / n if n else 0.0,
+                "categories": cats,
+                "shares": [counts[c] / total for c in cats] if total else [],
+            }
+    return {"version": 1, "n_rows": len(next(iter(table.values()))) if table else 0, "columns": cols}
+
+
+def _numeric_shares(x, edges) -> np.ndarray:
+    idx = np.searchsorted(np.asarray(edges), x, side="left")  # bins are right-closed
+    counts = np.bincount(idx, minlength=len(edges) + 1).astype(float)
+    return counts / counts.sum() if counts.sum() else counts
+
+
+# ---------------------------------------------------------------- check
+def check_batch(profile: dict, table: dict[str, list[str]]) -> dict:
+    """Compute statistics for every reference column in a new batch."""
+    out = {"n_rows": len(next(iter(table.values()))) if table else 0, "columns": {}, "extra_columns": []}
+    out["extra_columns"] = [c for c in table if c not in profile["columns"]]
+    n_numeric = sum(1 for c in profile["columns"].values() if c["type"] == "numeric")
+    out["n_numeric"] = n_numeric
+    for name, ref in profile["columns"].items():
+        if name not in table:
+            out["columns"][name] = {"type": ref["type"], "column_missing": True}
+            continue
+        values = table[name]
+        n = len(values)
+        if ref["type"] == "numeric":
+            x, n_miss, n_bad = parse_numeric(values)
+            lo, hi = ref["range"]
+            n_out = int(np.sum((x < lo) | (x > hi)))
+            n_present = n - n_miss
+            cur_shares = _numeric_shares(x, ref["edges"])
+            d, p = ks_2samp(ref["sorted_values"], x)
+            out["columns"][name] = {
+                "type": "numeric",
+                "n": n,
+                "missing_rate": n_miss / n if n else 0.0,
+                "ref_missing_rate": ref["missing_rate"],
+                "invalid_share": (n_out + n_bad) / n_present if n_present else 0.0,
+                "n_out_of_range": n_out,
+                "n_unparseable": n_bad,
+                "psi": psi(ref["shares"], cur_shares) if len(x) else 0.0,
+                "ks_d": d,
+                "ks_p": p,
+                "ref_shares": ref["shares"],
+                "cur_shares": [float(s) for s in cur_shares],
+                "edges": ref["edges"],
+                "mean": float(x.mean()) if len(x) else 0.0,
+                "ref_mean": ref["mean"],
+            }
+        else:
+            present = [v.strip() for v in values if not is_missing(v)]
+            total = len(present)
+            counts: dict[str, int] = {}
+            for v in present:
+                counts[v] = counts.get(v, 0) + 1
+            cats = ref["categories"]
+            known = set(cats)
+            new = {c: k for c, k in counts.items() if c not in known}
+            n_new = sum(new.values())
+            cur = [counts.get(c, 0) / total if total else 0.0 for c in cats] + [n_new / total if total else 0.0]
+            refs = list(ref["shares"]) + [0.0]
+            out["columns"][name] = {
+                "type": "categorical",
+                "n": n,
+                "missing_rate": (n - total) / n if n else 0.0,
+                "ref_missing_rate": ref["missing_rate"],
+                "psi": psi(refs, cur) if total else 0.0,
+                "new_share": n_new / total if total else 0.0,
+                "new_values": sorted(new, key=lambda c: (-new[c], c))[:5],
+                "categories": cats + ["(new)"],
+                "ref_shares": refs,
+                "cur_shares": cur,
+            }
+    return out
+
+
+# ---------------------------------------------------------------- decide
+def decide(stats: dict, thresholds: dict | None = None) -> dict:
+    """Turn statistics into alerts. Returns {column: [reasons]} plus a status."""
+    t = dict(THRESHOLDS)
+    if thresholds:
+        t.update(thresholds)
+    alpha = t["ks_alpha"] / max(1, stats.get("n_numeric", 1))
+    alerts: dict[str, list[str]] = {}
+    for name, s in stats["columns"].items():
+        reasons = []
+        if s.get("column_missing"):
+            alerts[name] = ["column_missing"]
+            continue
+        # data quality: missing values
+        r0, r1, n = s["ref_missing_rate"], s["missing_rate"], max(1, s["n"])
+        se = math.sqrt(max(r0 * (1 - r0), 1e-6) / n)
+        if r1 - r0 > max(t["missing_abs"], MISSING_Z * se):
+            reasons.append("missing")
+        if s["type"] == "numeric":
+            if s["invalid_share"] > t["range_share"]:
+                reasons.append("range")
+            by_psi = s["psi"] >= t["psi_numeric"]
+            by_ks = s["ks_p"] < alpha
+            rule = t["numeric_rule"]
+            if (rule == "psi" and by_psi) or (rule == "ks" and by_ks) or (rule == "both" and by_psi and by_ks):
+                reasons.append("drift")
+        else:
+            if s["new_share"] > t["new_category_share"]:
+                reasons.append("new_category")
+            if s["psi"] >= t["psi_categorical"]:
+                reasons.append("drift")
+        if reasons:
+            alerts[name] = reasons
+    return {"status": "ALERT" if alerts else "OK", "alerts": alerts}
+
+
+def monitor(profile: dict, table: dict[str, list[str]], thresholds: dict | None = None) -> dict:
+    """check_batch + decide in one call."""
+    stats = check_batch(profile, table)
+    result = decide(stats, thresholds)
+    result["stats"] = stats
+    return result
