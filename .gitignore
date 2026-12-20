@@ -3,8 +3,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
-*.egg-info/
-profile.json
 report.html
-report.json
+result.json
 .DS_Store
