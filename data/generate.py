@@ -1,10 +1,9 @@
-"""Write sample CSVs to try the command line on:
-  data/reference.csv       10,000 reference orders (the same as the experiments use)
-  data/batch_clean.csv     1,000 orders from a normal weekday
-  data/batch_drifted.csv   1,000 orders where 3% of delivery_km arrived in metres
-                           and 4% of payments use a new method, 'crypto'
-"""
+"""Write the sample files: reference.csv, schema.json and a few example batches.
 
+The full dev set (200 batches) is generated in memory by eval/run_dev.py, so
+it does not need to live in the repository.
+"""
+import json
 import os
 import sys
 
@@ -13,14 +12,33 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from driftwatch.data import COLUMNS, apply_drift, generate_clean_batch, generate_reference, write_csv  # noqa: E402
+from driftwatch import data  # noqa: E402
+from driftwatch.monitor import write_csv  # noqa: E402
+
+SAMPLES = [
+    ("clean", None, None),
+    ("mean_shift", "income", 0.8),
+    ("missing_spike", "credit_score", 0.25),
+    ("new_category", "country", 0.08),
+    ("out_of_range", "age", 0.06),
+    ("category_mix", "device", 0.30),
+]
+
+
+def main():
+    write_csv(data.reference(), os.path.join(HERE, "reference.csv"))
+    with open(os.path.join(HERE, "schema.json"), "w") as fh:
+        json.dump(data.SCHEMA, fh, indent=1)
+    os.makedirs(os.path.join(HERE, "samples"), exist_ok=True)
+    for i, (kind, col, level) in enumerate(SAMPLES):
+        rng = np.random.default_rng([99, i])
+        t = data.sample(rng, 2000, data.jitter_pop(rng, data.DEFAULT_POP))
+        name = "clean" if kind == "clean" else f"{kind}_{col}"
+        if kind != "clean":
+            data.apply_drift(rng, t, kind, col, level)
+        write_csv(data.to_strings(t), os.path.join(HERE, "samples", f"{name}.csv"))
+        print("wrote", name)
+
 
 if __name__ == "__main__":
-    write_csv(generate_reference(), os.path.join(HERE, "reference.csv"), COLUMNS)
-    rng = np.random.default_rng(42)
-    write_csv(generate_clean_batch(rng, 1000, "weekday"), os.path.join(HERE, "batch_clean.csv"), COLUMNS)
-    b = generate_clean_batch(rng, 1000, "weekday")
-    b = apply_drift(b, "unit_error", "delivery_km", 0.03, rng)
-    b = apply_drift(b, "new_category", "payment_method", 0.04, rng)
-    write_csv(b, os.path.join(HERE, "batch_drifted.csv"), COLUMNS)
-    print("wrote reference.csv, batch_clean.csv, batch_drifted.csv in", HERE)
+    main()
